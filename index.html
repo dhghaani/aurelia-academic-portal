@@ -743,6 +743,13 @@
                   <span class="text-[11px] text-muted-lux block mb-1">نظر و بازخورد استاد:</span>
                   <p id="stuViewComment" class="text-xs sm:text-sm text-secondary-lux leading-relaxed"></p>
                 </div>
+                <div id="stuEvalAttachmentsSection" class="hidden border-t hairline-divider pt-3 space-y-2">
+                  <span class="text-[11px] font-medium gold-text flex items-center gap-1.5">
+                    <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+                    <span>فایل‌ها و پیوست‌های ارسالی استاد:</span>
+                  </span>
+                  <div id="stuEvalAttachmentsList" class="space-y-2"></div>
+                </div>
               </div>
             </div>
 
@@ -774,6 +781,38 @@
               <div>
                 <label for="profCommentInput" class="block text-xs text-muted-lux mb-1">توضیحات ارزیابی و بازخورد</label>
                 <textarea id="profCommentInput" rows="3" required placeholder="نقاط قوت یا موارد نیازمند اصلاح را برای دانشجو بنویسید..." class="w-full lux-input rounded-xl p-3 text-xs sm:text-sm"></textarea>
+              </div>
+
+              <!-- Professor Attachments: Voice, PDF, ZIP, Image, etc. -->
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs text-muted-lux flex items-center gap-1.5">
+                    <i data-lucide="paperclip" class="w-3.5 h-3.5 gold-text"></i>
+                    <span>پیوست فایل برای دانشجو (ویس، PDF، ZIP و...)</span>
+                  </label>
+                  <button type="button" id="profVoiceRecordBtn" class="px-2.5 py-1 rounded-lg lux-subcard hover:border-gold-500/50 text-[11px] text-secondary-lux flex items-center gap-1.5 transition">
+                    <i data-lucide="mic" class="w-3.5 h-3.5 gold-text"></i>
+                    <span id="profVoiceRecordLabel">ضبط ویس مستقیم</span>
+                    <span id="profVoiceTimer" class="hidden font-mono text-rose-400">00:00</span>
+                  </button>
+                </div>
+
+                <div id="profEvalDropArea" role="button" tabindex="0" aria-label="انتخاب یا رها کردن فایل پیوست استاد" class="border border-dashed border-gold-500/35 hover:border-gold-500 rounded-xl p-3.5 text-center cursor-pointer transition lux-subcard">
+                  <input id="profEvalFileInput" type="file" multiple accept="audio/*,.pdf,.zip,.rar,.7z,.doc,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.ipynb" class="hidden" />
+                  <div class="flex items-center justify-center gap-2 text-xs text-secondary-lux">
+                    <i data-lucide="upload" class="w-4 h-4 gold-text shrink-0"></i>
+                    <span>انتخاب فایل یا کشیدن و رها کردن (صوت، PDF، ZIP، تصویر...)</span>
+                  </div>
+                </div>
+
+                <!-- Pending (Not Yet Submitted) Attachments -->
+                <div id="profPendingAttachmentsList" class="space-y-1.5"></div>
+
+                <!-- Already Attached Files on This Project -->
+                <div id="profExistingAttachmentsWrapper" class="hidden space-y-1.5 pt-1">
+                  <span class="text-[11px] text-muted-lux block">پیوست‌های ثبت‌شده قبلی:</span>
+                  <div id="profExistingAttachmentsList" class="space-y-1.5"></div>
+                </div>
               </div>
 
               <button type="submit" class="w-full gold-btn py-2.5 rounded-xl text-xs sm:text-sm">
@@ -1172,9 +1211,12 @@
       sortBy: 'newest',
       searchQuery: '',
       pendingConfirmAction: null,
+      pendingEvalAttachments: [],
       toastTimer: null,
       data: getDefaultData()
     };
+
+    const MAX_INLINE_ATTACHMENT_BYTES = 2.5 * 1024 * 1024; // 2.5 MB inline DataURL cap for localStorage
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -1239,6 +1281,116 @@
       if (!bytes || bytes < 1024) return `${bytes || 0} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getAttachmentCategory(name, mimeType) {
+      const lower = String(name || '').toLowerCase();
+      const mime = String(mimeType || '').toLowerCase();
+      if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|webm|aac|opus)$/.test(lower)) {
+        return { kind: 'audio', icon: 'mic', label: 'فایل صوتی / ویس' };
+      }
+      if (mime === 'application/pdf' || lower.endsWith('.pdf')) {
+        return { kind: 'pdf', icon: 'file-text', label: 'سند PDF' };
+      }
+      if (/\.(zip|rar|7z|tar|gz)$/.test(lower)) {
+        return { kind: 'archive', icon: 'file-archive', label: 'فایل فشرده' };
+      }
+      if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(lower)) {
+        return { kind: 'image', icon: 'image', label: 'تصویر' };
+      }
+      return { kind: 'file', icon: 'file', label: 'فایل پیوست' };
+    }
+
+    function fileToAttachmentRecord(file) {
+      return new Promise((resolve) => {
+        const base = {
+          id: `ATT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: file.name,
+          size: file.size || 0,
+          type: file.type || '',
+          uploadedAt: getPersianDateTime(),
+          dataUrl: null
+        };
+        if (typeof FileReader !== 'undefined' && file.size > 0 && file.size <= MAX_INLINE_ATTACHMENT_BYTES) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            base.dataUrl = typeof reader.result === 'string' ? reader.result : null;
+            resolve(base);
+          };
+          reader.onerror = () => resolve(base);
+          reader.readAsDataURL(file);
+        } else {
+          resolve(base);
+        }
+      });
+    }
+
+    function downloadAttachment(att) {
+      if (!att) return;
+      if (att.dataUrl) {
+        const a = document.createElement('a');
+        a.href = att.dataUrl;
+        a.download = att.name || 'attachment';
+        a.click();
+        showToast(`فایل «${att.name}» دانلود شد.`);
+        return;
+      }
+      const fallbackText = `AURELIA ACADEME — پیوست ارزیابی استاد\nنام فایل: ${att.name}\nحجم: ${formatFileSize(att.size)}\nتاریخ ثبت: ${att.uploadedAt || ''}\n\n(این فایل به دلیل حجم بالاتر از محدودیت حافظه مرورگر، به‌صورت متادیتا ثبت شده است.)\n`;
+      const blob = new Blob([fallbackText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${att.name || 'attachment'}_info.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`مشخصات پیوست «${att.name}» دانلود شد.`);
+    }
+
+    function renderAttachmentItemsHtml(attachments, options = {}) {
+      const { canRemove = false, listType = 'existing' } = options;
+      return (attachments || []).map(att => {
+        const cat = getAttachmentCategory(att.name, att.type);
+        const audioPlayer = (cat.kind === 'audio' && att.dataUrl)
+          ? `<audio controls preload="metadata" src="${att.dataUrl}" class="w-full h-8 mt-2"></audio>`
+          : '';
+        return `
+          <div class="p-2.5 rounded-xl lux-card border border-gold-500/20 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg gold-pill flex items-center justify-center shrink-0">
+                  <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 gold-text"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-mono text-[11px] font-medium text-primary-lux truncate">${escapeHtml(att.name)}</p>
+                  <p class="text-[10px] text-muted-lux">${escapeHtml(cat.label)} • ${escapeHtml(formatFileSize(att.size))}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-download-att="${escapeHtml(att.id)}" data-att-source="${listType}" class="px-2 py-1 rounded-lg gold-pill text-[10px] font-medium hover:opacity-90 flex items-center gap-1" title="دانلود فایل">
+                  <i data-lucide="download" class="w-3 h-3"></i>
+                  <span>دانلود</span>
+                </button>
+                ${canRemove ? `
+                  <button type="button" data-remove-att="${escapeHtml(att.id)}" data-att-source="${listType}" class="p-1 rounded-lg text-muted-lux hover:text-rose-500" aria-label="حذف پیوست" title="حذف پیوست">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            ${audioPlayer}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProfPendingAttachments() {
+      const container = document.getElementById('profPendingAttachmentsList');
+      if (!container) return;
+      container.innerHTML = renderAttachmentItemsHtml(appState.pendingEvalAttachments, {
+        canRemove: true,
+        listType: 'pending'
+      });
+      if (window.lucide) lucide.createIcons();
     }
 
     function generateNextProjectId() {
@@ -1705,13 +1857,35 @@
       document.getElementById('studentEvaluationReadView').classList.toggle('hidden', isProf);
       document.getElementById('profEvaluationForm').classList.toggle('hidden', !isProf);
 
+      appState.pendingEvalAttachments = [];
+      const evalAttachments = Array.isArray(p.evalAttachments) ? p.evalAttachments : [];
+
       if (isProf) {
         document.getElementById('profScoreInput').value = graded ? p.score : 18;
         document.getElementById('profStatusSelect').value = p.status;
         document.getElementById('profCommentInput').value = p.evalComment;
+        renderProfPendingAttachments();
+        const existingWrap = document.getElementById('profExistingAttachmentsWrapper');
+        const existingList = document.getElementById('profExistingAttachmentsList');
+        if (existingWrap && existingList) {
+          existingWrap.classList.toggle('hidden', evalAttachments.length === 0);
+          existingList.innerHTML = renderAttachmentItemsHtml(evalAttachments, {
+            canRemove: true,
+            listType: 'existing'
+          });
+        }
       } else {
         document.getElementById('stuViewScore').textContent = graded ? `${p.score} از ۲۰` : 'در انتظار نمره‌دهی';
         document.getElementById('stuViewComment').textContent = p.evalComment;
+        const stuAttSec = document.getElementById('stuEvalAttachmentsSection');
+        const stuAttList = document.getElementById('stuEvalAttachmentsList');
+        if (stuAttSec && stuAttList) {
+          stuAttSec.classList.toggle('hidden', evalAttachments.length === 0);
+          stuAttList.innerHTML = renderAttachmentItemsHtml(evalAttachments, {
+            canRemove: false,
+            listType: 'existing'
+          });
+        }
       }
 
       // Versions Timeline
@@ -2152,6 +2326,147 @@
         });
       });
 
+      // Professor Evaluation File Picker (Voice, PDF, ZIP, Image, etc.) & Direct Voice Recorder
+      const profDropArea = document.getElementById('profEvalDropArea');
+      const profFileInp = document.getElementById('profEvalFileInput');
+      const voiceBtn = document.getElementById('profVoiceRecordBtn');
+      const voiceLabel = document.getElementById('profVoiceRecordLabel');
+      const voiceTimerEl = document.getElementById('profVoiceTimer');
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let voiceInterval = null;
+      let voiceSeconds = 0;
+
+      async function queueProfEvaluationFiles(fileList) {
+        const files = Array.from(fileList || []);
+        for (const f of files) {
+          if (f.size > MAX_UPLOAD_BYTES) {
+            showToast(`فایل «${f.name}» بیشتر از ۵۰ مگابایت است و اضافه نشد.`);
+            continue;
+          }
+          const rec = await fileToAttachmentRecord(f);
+          appState.pendingEvalAttachments.push(rec);
+        }
+        renderProfPendingAttachments();
+      }
+
+      if (profDropArea && profFileInp) {
+        profDropArea.addEventListener('click', () => profFileInp.click());
+        profDropArea.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            profFileInp.click();
+          }
+        });
+        profFileInp.addEventListener('change', async () => {
+          if (profFileInp.files && profFileInp.files.length) {
+            await queueProfEvaluationFiles(profFileInp.files);
+            profFileInp.value = '';
+          }
+        });
+        ['dragenter', 'dragover'].forEach(evt => {
+          profDropArea.addEventListener(evt, (e) => {
+            e.preventDefault();
+            profDropArea.classList.add('dropzone-active');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          profDropArea.addEventListener(evt, (e) => {
+            e.preventDefault();
+            profDropArea.classList.remove('dropzone-active');
+          });
+        });
+        profDropArea.addEventListener('drop', async (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length) await queueProfEvaluationFiles(files);
+        });
+      }
+
+      if (voiceBtn) {
+        voiceBtn.addEventListener('click', async () => {
+          if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+            return;
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            showToast('مرورگر شما از ضبط مستقیم صدا پشتیبانی نمی‌کند؛ می‌توانید فایل صوتی را پیوست کنید.');
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioChunks = [];
+            voiceSeconds = 0;
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+            };
+            mediaRecorder.onstop = async () => {
+              clearInterval(voiceInterval);
+              stream.getTracks().forEach(t => t.stop());
+              voiceLabel.textContent = 'ضبط ویس مستقیم';
+              voiceTimerEl.classList.add('hidden');
+              voiceBtn.classList.remove('border-rose-500/60');
+              if (audioChunks.length) {
+                const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                const ext = mimeType.includes('ogg') ? 'ogg' : 'webm';
+                const blob = new Blob(audioChunks, { type: mimeType });
+                const file = new File([blob], `Voice_Feedback_${Date.now()}.${ext}`, { type: mimeType });
+                await queueProfEvaluationFiles([file]);
+                showToast('ویس ضبط و به پیوست‌های ارزیابی اضافه شد.');
+              }
+            };
+            mediaRecorder.start();
+            voiceLabel.textContent = 'توقف ضبط';
+            voiceTimerEl.textContent = '00:00';
+            voiceTimerEl.classList.remove('hidden');
+            voiceBtn.classList.add('border-rose-500/60');
+            voiceInterval = setInterval(() => {
+              voiceSeconds += 1;
+              const mm = String(Math.floor(voiceSeconds / 60)).padStart(2, '0');
+              const ss = String(voiceSeconds % 60).padStart(2, '0');
+              voiceTimerEl.textContent = `${mm}:${ss}`;
+            }, 1000);
+          } catch (err) {
+            showToast('دسترسی به میکروفون تایید نشد. می‌توانید فایل صوتی را مستقیم انتخاب کنید.');
+          }
+        });
+      }
+
+      // Attachment Download & Remove Delegation (Professor & Student Views)
+      ['profPendingAttachmentsList', 'profExistingAttachmentsList', 'stuEvalAttachmentsList'].forEach(listId => {
+        const el = document.getElementById(listId);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          const dlBtn = e.target.closest('[data-download-att]');
+          if (dlBtn) {
+            const attId = dlBtn.getAttribute('data-download-att');
+            const src = dlBtn.getAttribute('data-att-source');
+            const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
+            const list = src === 'pending' ? appState.pendingEvalAttachments : (p && p.evalAttachments) || [];
+            const att = list.find(a => a.id === attId);
+            if (att) downloadAttachment(att);
+            return;
+          }
+          const rmBtn = e.target.closest('[data-remove-att]');
+          if (rmBtn) {
+            const attId = rmBtn.getAttribute('data-remove-att');
+            const src = rmBtn.getAttribute('data-att-source');
+            if (src === 'pending') {
+              appState.pendingEvalAttachments = appState.pendingEvalAttachments.filter(a => a.id !== attId);
+              renderProfPendingAttachments();
+            } else {
+              const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
+              if (p && Array.isArray(p.evalAttachments)) {
+                p.evalAttachments = p.evalAttachments.filter(a => a.id !== attId);
+                persistData();
+                openProjectDetail(p.id);
+                showToast('پیوست حذف شد.');
+              }
+            }
+          }
+        });
+      });
+
       // Professor Save Evaluation
       document.getElementById('profEvaluationForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2167,11 +2482,18 @@
         p.score = scoreVal;
         p.status = statusVal;
         p.evalComment = commentVal;
+        if (!Array.isArray(p.evalAttachments)) p.evalAttachments = [];
+        const newAttCount = appState.pendingEvalAttachments.length;
+        if (newAttCount > 0) {
+          p.evalAttachments.unshift(...appState.pendingEvalAttachments);
+          appState.pendingEvalAttachments = [];
+        }
         const st = getStatusInfo(statusVal);
+        const attSuffix = newAttCount > 0 ? ` (+ ${newAttCount} فایل پیوست)` : '';
 
         p.notifications.unshift({
           id: `N-${Date.now()}`,
-          text: `ارزیابی ${getCurrentAccount().displayName} ثبت شد: نمره ${scoreVal} از ۲۰ (${st.label}) — ${commentVal}`,
+          text: `ارزیابی ${getCurrentAccount().displayName} ثبت شد: نمره ${scoreVal} از ۲۰ (${st.label})${attSuffix} — ${commentVal}`,
           date: nowDateTime,
           sender: 'استاد',
           unread: true
@@ -2184,13 +2506,13 @@
           projectName: p.projectName,
           actor: 'استاد',
           actorName: getCurrentAccount().displayName,
-          title: `ثبت ارزیابی نسخه ${p.version} — نمره ${scoreVal} (${st.label})`,
+          title: `ثبت ارزیابی نسخه ${p.version} — نمره ${scoreVal} (${st.label})${attSuffix}`,
           date: nowDateTime
         });
 
         persistData();
         openProjectDetail(p.id);
-        showToast('ارزیابی و نمره با موفقیت ثبت شد.');
+        showToast(newAttCount > 0 ? 'ارزیابی، نمره و فایل‌های پیوست با موفقیت ثبت شد.' : 'ارزیابی و نمره با موفقیت ثبت شد.');
       });
 
       // Send Message / Notification on Project
@@ -2335,6 +2657,14 @@
               <strong class="block text-primary-lux mb-1">بازخورد استاد:</strong>
               ${escapeHtml(p.evalComment)}
             </div>
+            ${Array.isArray(p.evalAttachments) && p.evalAttachments.length ? `
+              <div class="text-xs text-secondary-lux border-t hairline-divider pt-2.5">
+                <strong class="block text-primary-lux mb-1">پیوست‌های ارزیابی استاد (${p.evalAttachments.length}):</strong>
+                <ul class="space-y-1 font-mono text-[11px] text-muted-lux">
+                  ${p.evalAttachments.map(a => `<li>• ${escapeHtml(a.name)} (${escapeHtml(formatFileSize(a.size))})</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
           </div>
         `;
         const modal = document.getElementById('reportModal');

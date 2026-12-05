@@ -190,3 +190,12 @@ test('UT-12: Unread notifications are scoped by sender role so own messages stay
   assert.equal(rt.isNotificationRelevantUnread(profNotif), true);
   assert.equal(rt.isNotificationRelevantUnread(stuNotif), false);
 });
+
+test('UT-13: getAttachmentCategory classifies audio, pdf, archive, and image files accurately', () => {
+  const rt = createAppRuntime();
+  assert.equal(rt.getAttachmentCategory('feedback.mp3', 'audio/mpeg').kind, 'audio');
+  assert.equal(rt.getAttachmentCategory('voice_note.webm', 'audio/webm').kind, 'audio');
+  assert.equal(rt.getAttachmentCategory('rubric.pdf', 'application/pdf').kind, 'pdf');
+  assert.equal(rt.getAttachmentCategory('corrections.zip', 'application/zip').kind, 'archive');
+  assert.equal(rt.getAttachmentCategory('diagram.png', 'image/png').kind, 'image');
+});

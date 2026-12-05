@@ -414,22 +414,34 @@ def run_e2e(headless=False, speed="normal", open_report=True):
             driver.find_element(By.ID, "profCommentInput"),
             "معماری پایش کلاستر بسیار دقیق و قابل دفاع در سطح عالی است.",
         )
+
+        # Attach a sample PDF + sample Voice file from Professor
+        sample_pdf = SHOTS_DIR / "Professor_Review_Notes.pdf"
+        sample_pdf.write_bytes(b"%PDF-1.4\n% Aurelia sample professor feedback PDF\n")
+        sample_voice = SHOTS_DIR / "Professor_Voice_Feedback.wav"
+        sample_voice.write_bytes(b"RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00@\x1f\x00\x00@\x1f\x00\x00\x01\x00\x08\x00data\x00\x00\x00\x00")
+        prof_file_inp = driver.find_element(By.ID, "profEvalFileInput")
+        prof_file_inp.send_keys(f"{sample_pdf}\n{sample_voice}")
+        wait.until(lambda d: "Professor_Review_Notes.pdf" in d.find_element(By.ID, "profPendingAttachmentsList").text)
+        pause(0.4)
+
         highlight_and_click(driver.find_element(By.CSS_SELECTOR, "#profEvaluationForm button[type='submit']"))
         pause(0.5)
         assert "19.5 / 20" in driver.find_element(By.ID, "detailScoreDisplay").text
         bar_style = driver.find_element(By.ID, "detailScoreBar").get_attribute("style")
         assert "97.5%" in bar_style
-        hud("E2E-05 / 09", "داوری و نمره‌دهی توسط استاد ۲", "نمره ۱۹.۵ از ۲۰ ثبت و نوار پیشرفت نمره ۹۷.۵٪ به‌روزرسانی شد.", "PASS")
+        assert "Professor_Review_Notes.pdf" in driver.find_element(By.ID, "profExistingAttachmentsList").text
+        hud("E2E-05 / 09", "داوری و نمره‌دهی توسط استاد ۲", "نمره ۱۹.۵ همراه با فایل PDF و ویس صوتی با موفقیت ثبت شد.", "PASS")
         snap("step5_prof2_grading.png")
         results.append({
             "step": "E2E-05",
-            "title": "اعلان خوانده‌نشده و نمره‌دهی در پنل استاد ۲",
-            "detail": "اعلان پروژه جدید نمایش داده شد، نمره ۱۹.۵/۲۰ با وضعیت تایید نهایی ثبت و نوار نمره تکمیل شد.",
+            "title": "اعلان خوانده‌نشده، نمره‌دهی و ارسال پیوست (ویس و PDF) توسط استاد ۲",
+            "detail": "نمره ۱۹.۵/۲۰ با وضعیت تایید نهایی همراه با فایل PDF و ویس صوتی ثبت و ذخیره شد.",
             "status": "PASS",
             "ms": int((time.time() - t0) * 1000),
             "shot": "step5_prof2_grading.png",
         })
-        print("[PASS] E2E-05: Professor 2 Unread Badge & Grading")
+        print("[PASS] E2E-05: Professor 2 Unread Badge, Grading & Attachments (PDF + Voice)")
 
         # E2E-06: History & Notifications Center Navigation
         t0 = time.time()
@@ -462,6 +474,10 @@ def run_e2e(headless=False, speed="normal", open_report=True):
         highlight_and_click(target_row)
         wait.until(EC.visibility_of_element_located((By.ID, "sectionProjectDetail")))
         assert "19.5 از ۲۰" in driver.find_element(By.ID, "stuViewScore").text
+        stu_att_text = driver.find_element(By.ID, "stuEvalAttachmentsList").text
+        assert "Professor_Review_Notes.pdf" in stu_att_text, "Student did not see Professor PDF attachment!"
+        assert "Professor_Voice_Feedback.wav" in stu_att_text, "Student did not see Professor Voice attachment!"
+        assert len(driver.find_elements(By.CSS_SELECTOR, "#stuEvalAttachmentsList audio")) >= 1, "Expected inline audio player for voice attachment!"
 
         highlight_and_click(driver.find_element(By.ID, "toggleNewVersionBoxBtn"))
         wait.until(EC.visibility_of_element_located((By.ID, "quickNewVersionForm")))
