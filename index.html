@@ -35,11 +35,12 @@
     :root {
       --bg-main: #08090C;
       --bg-surface: #101218;
-      --bg-subsurface: rgba(255, 255, 255, 0.025);
+      --bg-subsurface: rgba(255, 255, 255, 0.03);
       --bg-elevated: #161922;
-      --border-lux: rgba(197, 160, 89, 0.16);
-      --border-subtle: rgba(255, 255, 255, 0.07);
-      --border-lux-hover: rgba(197, 160, 89, 0.48);
+      --header-bg: rgba(8, 9, 12, 0.82);
+      --border-lux: rgba(197, 160, 89, 0.18);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-lux-hover: rgba(197, 160, 89, 0.52);
       --text-primary: #F5F2EB;
       --text-secondary: #CBD1E1;
       --text-muted: #8B92A7;
@@ -47,7 +48,8 @@
       --gold-pill-bg: rgba(197, 160, 89, 0.13);
       --gold-pill-border: rgba(197, 160, 89, 0.34);
       --card-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.55);
-      --hero-glow: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(197, 160, 89, 0.14), transparent 70%);
+      --hero-glow: radial-gradient(ellipse 68% 45% at 50% 0%, rgba(197, 160, 89, 0.16), transparent 72%);
+      --grid-line: rgba(197, 160, 89, 0.045);
     }
 
     html.light {
@@ -55,17 +57,19 @@
       --bg-surface: #FFFFFF;
       --bg-subsurface: #F3F1EB;
       --bg-elevated: #F8F7F3;
+      --header-bg: rgba(247, 246, 242, 0.86);
       --border-lux: rgba(145, 112, 46, 0.22);
       --border-subtle: rgba(20, 23, 31, 0.08);
       --border-lux-hover: rgba(145, 112, 46, 0.55);
       --text-primary: #14171F;
       --text-secondary: #373E4F;
-      --text-muted: #646C80;
+      --text-muted: #5F677B;
       --gold-accent: #8A651B;
       --gold-pill-bg: rgba(168, 130, 52, 0.12);
       --gold-pill-border: rgba(145, 112, 46, 0.34);
-      --card-shadow: 0 10px 30px -10px rgba(20, 23, 31, 0.07);
-      --hero-glow: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(197, 160, 89, 0.12), transparent 70%);
+      --card-shadow: 0 10px 30px -12px rgba(20, 23, 31, 0.08);
+      --hero-glow: radial-gradient(ellipse 68% 45% at 50% 0%, rgba(197, 160, 89, 0.14), transparent 72%);
+      --grid-line: rgba(145, 112, 46, 0.055);
     }
 
     html {
@@ -73,33 +77,61 @@
     }
 
     body {
-      font-family: 'Vazirmatn', sans-serif;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-main);
       color: var(--text-primary);
-      transition: background-color 0.28s ease, color 0.28s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-header {
+      background-color: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     .hero-ambient {
-      background-image: var(--hero-glow);
+      background-image:
+        var(--hero-glow),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      background-position: top center, top center, top center;
     }
 
     .lux-card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-lux);
       box-shadow: var(--card-shadow);
-      transition: all 0.22s ease;
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
     }
 
     .lux-subcard {
       background-color: var(--bg-subsurface);
       border: 1px solid var(--border-subtle);
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .lux-card-interactive:hover {
+    .lux-card-interactive:hover,
+    .lux-card-interactive:focus-visible {
       border-color: var(--border-lux-hover);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--gold-accent);
+      outline-offset: 2px;
     }
 
     .lux-input {
@@ -116,14 +148,20 @@
     .lux-input:focus {
       outline: none;
       border-color: var(--gold-accent);
-      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.14);
+      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.16);
+    }
+
+    .dropzone-active {
+      border-color: var(--gold-accent) !important;
+      background-color: var(--gold-pill-bg) !important;
+      transform: scale(1.01);
     }
 
     .gold-btn {
-      background: linear-gradient(135deg, #D9BC82 0%, #B38B40 100%);
+      background: linear-gradient(135deg, #DEC38A 0%, #B38B40 100%);
       color: #090A0D;
       font-weight: 600;
-      transition: all 0.22s ease;
+      transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     html.light .gold-btn {
@@ -132,9 +170,13 @@
     }
 
     .gold-btn:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.07);
       box-shadow: 0 10px 26px -6px rgba(197, 160, 89, 0.45);
       transform: translateY(-1px);
+    }
+
+    .gold-btn:active {
+      transform: translateY(0);
     }
 
     .gold-text { color: var(--gold-accent); }
@@ -193,9 +235,36 @@
       border-color: var(--border-subtle);
     }
 
+    .score-bar-track {
+      background-color: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      background: linear-gradient(90deg, #C5A059 0%, #10B981 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUpIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(197, 160, 89, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(197, 160, 89, 0.3); border-radius: 9999px; }
 
     @media print {
       body * { visibility: hidden; }
@@ -207,6 +276,13 @@
         color: #111111 !important;
         padding: 32px;
       }
+      #reportPrintArea .lux-subcard,
+      #reportPrintArea .lux-card {
+        background: #ffffff !important;
+        border: 1px solid #d4b475 !important;
+        box-shadow: none !important;
+        color: #111111 !important;
+      }
     }
   </style>
 </head>
@@ -217,7 +293,7 @@
   <!-- ========================================================= -->
   <div id="landingView" class="min-h-screen flex flex-col hero-ambient">
     <!-- Minimal Sticky Header -->
-    <header class="sticky top-0 z-30 backdrop-blur-md border-b hairline-divider bg-opacity-80">
+    <header class="sticky top-0 z-30 glass-header border-b hairline-divider">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl gold-pill flex items-center justify-center">
@@ -368,7 +444,7 @@
         </button>
       </div>
 
-      <div class="lux-card rounded-3xl p-8 sm:p-10 space-y-7">
+      <div class="lux-card rounded-3xl p-8 sm:p-10 space-y-7 animate-fade-up">
         <div class="text-center space-y-2">
           <div class="w-12 h-12 rounded-2xl gold-pill mx-auto flex items-center justify-center">
             <span class="font-serif text-2xl font-bold gold-text">A</span>
@@ -380,20 +456,20 @@
         <form id="loginForm" class="space-y-4">
           <div>
             <label for="loginUsername" class="block text-xs text-muted-lux mb-1.5">نام کاربری</label>
-            <input id="loginUsername" type="text" required autocomplete="off" placeholder="نام کاربری خود را وارد کنید" class="w-full lux-input rounded-xl px-4 py-3 text-sm font-mono" />
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="نام کاربری خود را وارد کنید" class="w-full lux-input rounded-xl px-4 py-3 text-sm font-mono" />
           </div>
 
           <div>
             <label for="loginPassword" class="block text-xs text-muted-lux mb-1.5">رمز عبور</label>
             <div class="relative">
-              <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full lux-input rounded-xl px-4 py-3 pl-11 text-sm font-mono" />
-              <button type="button" id="toggleLoginPassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-lux hover:text-primary-lux p-1" aria-label="نمایش رمز عبور">
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full lux-input rounded-xl px-4 py-3 pl-11 text-sm font-mono" />
+              <button type="button" id="toggleLoginPassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-lux hover:text-primary-lux p-1 rounded-lg" aria-label="نمایش رمز عبور">
                 <i data-lucide="eye" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
 
-          <p id="loginErrorMsg" class="hidden text-xs text-rose-500 font-medium text-center py-1">
+          <p id="loginErrorMsg" role="alert" aria-live="polite" class="hidden text-xs text-rose-500 font-medium text-center py-1">
             نام کاربری یا رمز عبور اشتباه است.
           </p>
 
@@ -412,16 +488,16 @@
   <div id="appView" class="hidden min-h-screen flex flex-col">
 
     <!-- Clean Minimal Header -->
-    <header class="lux-card border-t-0 border-x-0 sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header class="glass-header border-b hairline-divider sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <!-- Brand, Role & User Full Name -->
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl gold-pill flex items-center justify-center shrink-0">
             <span class="font-serif text-lg font-bold gold-text">A</span>
           </div>
           <div class="flex items-center gap-2 min-w-0">
-            <span id="headerRoleBadge" class="text-[11px] px-2.5 py-0.5 rounded-full gold-pill font-medium shrink-0">پنل استاد</span>
-            <div class="flex items-center gap-1.5 truncate">
+            <span id="headerRoleBadge" class="text-[11px] px-2.5 py-0.5 rounded-full gold-pill font-medium shrink-0 whitespace-nowrap">پنل استاد</span>
+            <div class="flex items-center gap-1.5 min-w-0">
               <i data-lucide="user" class="w-3.5 h-3.5 gold-text shrink-0 hidden sm:inline"></i>
               <span id="headerUserFullName" class="text-xs sm:text-sm font-bold text-primary-lux truncate"></span>
             </div>
@@ -429,22 +505,22 @@
         </div>
 
         <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-1">
-          <button type="button" id="navProjectsBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition gold-pill flex items-center gap-1.5">
-            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+        <nav aria-label="منوی اصلی" class="hidden md:flex items-center gap-1 shrink-0">
+          <button type="button" id="navProjectsBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition gold-pill flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i>
             <span id="navProjectsLabel">پروژه‌ها</span>
           </button>
-          <button type="button" id="navHistoryBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5">
-            <i data-lucide="history" class="w-4 h-4"></i>
+          <button type="button" id="navHistoryBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
             <span>تاریخچه</span>
           </button>
-          <button type="button" id="navNotificationsBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5">
-            <i data-lucide="bell" class="w-4 h-4"></i>
+          <button type="button" id="navNotificationsBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="bell" class="w-4 h-4 shrink-0"></i>
             <span>اعلان‌ها</span>
             <span id="navUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-500 text-black font-bold">0</span>
           </button>
-          <button type="button" id="navAccountBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5">
-            <i data-lucide="user-cog" class="w-4 h-4"></i>
+          <button type="button" id="navAccountBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
             <span>حساب کاربری</span>
           </button>
         </nav>
@@ -493,32 +569,62 @@
 
         <!-- Minimal KPI Summary Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="lux-card rounded-2xl p-4">
-            <span class="text-[11px] text-muted-lux block">کل پروژه‌ها</span>
-            <span id="kpiTotalCount" class="text-2xl font-bold font-mono text-primary-lux mt-1 block">0</span>
+          <div class="lux-card rounded-2xl p-4 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] text-muted-lux block">کل پروژه‌ها</span>
+              <span id="kpiTotalCount" class="text-2xl font-bold font-mono tabular-nums text-primary-lux mt-1 block">0</span>
+            </div>
+            <div class="w-8 h-8 rounded-xl gold-pill flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div class="lux-card rounded-2xl p-4">
-            <span class="text-[11px] text-muted-lux block">تایید نهایی</span>
-            <span id="kpiApprovedCount" class="text-2xl font-bold font-mono text-emerald-500 mt-1 block">0</span>
+          <div class="lux-card rounded-2xl p-4 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] text-muted-lux block">تایید نهایی</span>
+              <span id="kpiApprovedCount" class="text-2xl font-bold font-mono tabular-nums text-emerald-500 mt-1 block">0</span>
+            </div>
+            <div class="w-8 h-8 rounded-xl badge-approved flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div class="lux-card rounded-2xl p-4">
-            <span class="text-[11px] text-muted-lux block">نیازمند بررسی / اصلاح</span>
-            <span id="kpiActionCount" class="text-2xl font-bold font-mono text-amber-500 mt-1 block">0</span>
+          <div class="lux-card rounded-2xl p-4 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] text-muted-lux block">نیازمند بررسی / اصلاح</span>
+              <span id="kpiActionCount" class="text-2xl font-bold font-mono tabular-nums text-amber-500 mt-1 block">0</span>
+            </div>
+            <div class="w-8 h-8 rounded-xl badge-revision flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div class="lux-card rounded-2xl p-4">
-            <span class="text-[11px] text-muted-lux block">میانگین نمرات</span>
-            <span id="kpiAvgGrade" class="text-2xl font-bold font-mono gold-text mt-1 block">—</span>
+          <div class="lux-card rounded-2xl p-4 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] text-muted-lux block">میانگین نمرات</span>
+              <span id="kpiAvgGrade" class="text-2xl font-bold font-mono tabular-nums gold-text mt-1 block">—</span>
+            </div>
+            <div class="w-8 h-8 rounded-xl gold-pill flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
           </div>
         </div>
 
-        <!-- Search & Status Filter Toolbar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="relative flex-1 max-w-md">
-            <input id="projectSearchInput" type="text" placeholder="جستجو در نام پروژه، دانشجو، استاد یا کلاس..." class="w-full lux-input rounded-xl pr-10 pl-4 py-2.5 text-xs sm:text-sm" />
-            <i data-lucide="search" class="w-4 h-4 text-muted-lux absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+        <!-- Search, Sort & Status Filter Toolbar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 max-w-xl">
+            <div class="relative flex-1">
+              <input id="projectSearchInput" type="text" placeholder="جستجو در نام پروژه، دانشجو، استاد یا کلاس..." aria-label="جستجوی پروژه‌ها" class="w-full lux-input rounded-xl pr-10 pl-9 py-2.5 text-xs sm:text-sm" />
+              <i data-lucide="search" class="w-4 h-4 text-muted-lux absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <button type="button" id="clearSearchBtn" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-muted-lux hover:text-primary-lux" aria-label="پاک کردن جستجو">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <select id="projectSortSelect" aria-label="مرتب‌سازی پروژه‌ها" class="lux-input rounded-xl px-3 py-2.5 text-xs shrink-0 cursor-pointer">
+              <option value="newest">جدیدترین</option>
+              <option value="score_desc">بالاترین نمره</option>
+              <option value="course_asc">نام درس</option>
+            </select>
           </div>
 
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium gold-pill whitespace-nowrap">همه</button>
             <button type="button" data-status-filter="pending" class="status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium lux-card text-muted-lux hover:text-primary-lux whitespace-nowrap">در انتظار بررسی</button>
             <button type="button" data-status-filter="revision" class="status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium lux-card text-muted-lux hover:text-primary-lux whitespace-nowrap">نیاز به اصلاح</button>
@@ -579,9 +685,12 @@
               </div>
             </div>
 
-            <div class="text-left px-5 py-3 rounded-2xl lux-subcard shrink-0">
+            <div class="text-left px-5 py-3 rounded-2xl lux-subcard shrink-0 min-w-[148px]">
               <span class="text-[11px] text-muted-lux block">نمره ارزیابی</span>
-              <span id="detailScoreDisplay" class="font-mono text-2xl font-bold gold-text"></span>
+              <span id="detailScoreDisplay" dir="ltr" class="font-mono tabular-nums text-2xl font-bold gold-text inline-block"></span>
+              <div class="mt-2 h-1.5 w-full rounded-full score-bar-track">
+                <div id="detailScoreBar" class="h-full rounded-full score-bar-fill" style="width: 0%"></div>
+              </div>
             </div>
           </div>
 
@@ -771,14 +880,17 @@
               </div>
             </div>
 
-            <!-- Interactive File Picker -->
+            <!-- Interactive Drag & Drop File Picker -->
             <div>
-              <label class="block text-xs text-muted-lux mb-1.5">فایل پروژه (PDF / ZIP / RAR)</label>
-              <div id="uploadDropArea" class="border border-dashed border-gold-500/40 hover:border-gold-500 rounded-2xl p-5 text-center cursor-pointer transition lux-subcard">
-                <input id="stuFileInput" type="file" class="hidden" />
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs text-muted-lux">فایل پروژه (PDF / ZIP / RAR / DOCX / IPYNB)</label>
+                <button type="button" id="clearSelectedFileBtn" class="hidden text-[11px] text-rose-500 hover:underline">حذف فایل</button>
+              </div>
+              <div id="uploadDropArea" role="button" tabindex="0" aria-label="انتخاب یا رها کردن فایل پروژه" class="border border-dashed border-gold-500/40 hover:border-gold-500 rounded-2xl p-5 text-center cursor-pointer transition lux-subcard">
+                <input id="stuFileInput" type="file" accept=".pdf,.zip,.rar,.7z,.docx,.doc,.ipynb,.pptx" class="hidden" />
                 <i data-lucide="upload-cloud" class="w-6 h-6 gold-text mx-auto mb-2"></i>
-                <p id="uploadFileStatusText" class="text-xs text-secondary-lux">برای انتخاب فایل پروژه کلیک کنید</p>
-                <p class="text-[11px] text-muted-lux mt-1">فرمت‌های مجاز: PDF, ZIP, DOCX, IPYNB</p>
+                <p id="uploadFileStatusText" class="text-xs text-secondary-lux">فایل را اینجا بکشید و رها کنید یا برای انتخاب کلیک کنید</p>
+                <p class="text-[11px] text-muted-lux mt-1">فرمت‌های مجاز: PDF, ZIP, RAR, DOCX, IPYNB (حداکثر ۵۰ مگابایت)</p>
               </div>
             </div>
 
@@ -866,8 +978,15 @@
 
             <div>
               <label for="accNewPassword" class="block text-xs text-muted-lux mb-1.5">رمز عبور</label>
-              <input id="accNewPassword" type="text" required class="w-full lux-input rounded-xl px-4 py-2.5 text-sm font-mono" />
+              <div class="relative">
+                <input id="accNewPassword" type="password" required autocomplete="new-password" class="w-full lux-input rounded-xl px-4 py-2.5 pl-11 text-sm font-mono" />
+                <button type="button" id="toggleAccPassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-lux hover:text-primary-lux p-1 rounded-lg" aria-label="نمایش رمز عبور">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
+
+            <p id="accErrorMsg" role="alert" aria-live="polite" class="hidden text-xs text-rose-500 font-medium text-center"></p>
 
             <button type="submit" class="w-full gold-btn py-3 rounded-xl text-sm">
               ذخیره مشخصات و اطلاعات حساب
@@ -893,11 +1012,11 @@
   <!-- ========================================================= -->
   <!-- MODAL: PRINTABLE EVALUATION REPORT (کارنامه رسمی)          -->
   <!-- ========================================================= -->
-  <div id="reportModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="lux-card rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5">
+  <div id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="lux-card rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 animate-fade-up">
       <div class="flex items-center justify-between border-b hairline-divider pb-3">
-        <h3 class="text-base font-bold gold-text">کارنامه رسمی ارزیابی پروژه</h3>
-        <button type="button" id="closeReportModalBtn" class="text-muted-lux hover:text-primary-lux p-1" aria-label="بستن">
+        <h3 id="reportModalTitle" class="text-base font-bold gold-text">کارنامه رسمی ارزیابی پروژه</h3>
+        <button type="button" id="closeReportModalBtn" class="text-muted-lux hover:text-primary-lux p-1 rounded-lg" aria-label="بستن">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -922,8 +1041,8 @@
   <!-- ========================================================= -->
   <!-- MODAL: CONFIRMATION DIALOG (بدون استفاده از confirm مرورگر) -->
   <!-- ========================================================= -->
-  <div id="confirmModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="lux-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+  <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="lux-card rounded-2xl max-w-sm w-full p-6 space-y-4 animate-fade-up">
       <h3 id="confirmModalTitle" class="text-base font-bold text-primary-lux">تایید عملیات</h3>
       <p id="confirmModalDesc" class="text-xs text-muted-lux leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2.5 pt-2">
@@ -934,7 +1053,7 @@
   </div>
 
   <!-- Minimal Toast -->
-  <div id="toastBox" class="fixed bottom-5 left-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 left-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="lux-card rounded-xl px-4 py-3 border border-gold-500/50 flex items-center gap-2.5">
       <i data-lucide="check-circle" class="w-4 h-4 gold-text shrink-0"></i>
       <span id="toastText" class="text-xs font-medium text-primary-lux"></span>
@@ -942,10 +1061,14 @@
   </div>
 
   <script>
+    'use strict';
+
     // =========================================================
-    // DEFAULT DATA & PERSISTENCE
+    // CONSTANTS, DEFAULT DATA & PERSISTENCE
     // =========================================================
     const STORAGE_KEY = 'aurelia_academe_state_v4';
+    const THEME_STORAGE_KEY = 'aurelia_academe_theme';
+    const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB
 
     const COURSE_CATALOG = [
       { course: 'یادگیری عمیق پیشرفته', professorKey: 'prof1' },
@@ -1046,8 +1169,10 @@
       currentUserRole: null,   // 'professor' | 'student'
       selectedProjectId: null,
       statusFilter: 'all',
+      sortBy: 'newest',
       searchQuery: '',
       pendingConfirmAction: null,
+      toastTimer: null,
       data: getDefaultData()
     };
 
@@ -1065,6 +1190,76 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
       } catch (e) {}
+    }
+
+    // =========================================================
+    // SECURITY, FORMATTERS & DOMAIN HELPERS
+    // =========================================================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getPersianDate() {
+      try {
+        return new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        return 'امروز';
+      }
+    }
+
+    function getPersianDateTime() {
+      try {
+        const now = new Date();
+        const datePart = new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(now);
+        const timePart = new Intl.DateTimeFormat('fa-IR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(now);
+        return `${datePart} - ${timePart}`;
+      } catch (e) {
+        return 'هم‌اکنون';
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function generateNextProjectId() {
+      const maxNum = appState.data.projects.reduce((max, p) => {
+        const match = String(p.id || '').match(/(\d+)$/);
+        const num = match ? parseInt(match[1], 10) : 100;
+        return Math.max(max, num);
+      }, 100);
+      return `PRJ-${maxNum + 1}`;
+    }
+
+    function suggestNextVersion(currentVer) {
+      const match = String(currentVer || '').match(/^(v?)(\d+)\.(\d+)$/i);
+      if (match) {
+        return `${match[1] || 'v'}${match[2]}.${parseInt(match[3], 10) + 1}`;
+      }
+      return 'v1.1';
+    }
+
+    function isGraded(project) {
+      return project && (project.score > 0 || (project.status !== 'pending' && project.score === 0));
     }
 
     function getCurrentAccount() {
@@ -1085,14 +1280,35 @@
       return appState.data.history;
     }
 
+    function isNotificationRelevantUnread(notif) {
+      if (!notif || !notif.unread) return false;
+      if (appState.currentUserRole === 'professor' && notif.sender === 'استاد') return false;
+      if (appState.currentUserRole === 'student' && notif.sender === 'دانشجو') return false;
+      return true;
+    }
+
+    function markProjectNotificationsReadForCurrentUser(project) {
+      let changed = false;
+      (project.notifications || []).forEach(n => {
+        if (isNotificationRelevantUnread(n)) {
+          n.unread = false;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
     // =========================================================
-    // UTILITIES
+    // UTILITIES & MODALS
     // =========================================================
     function showToast(msg) {
       const box = document.getElementById('toastBox');
-      document.getElementById('toastText').textContent = msg;
+      const textEl = document.getElementById('toastText');
+      if (!box || !textEl) return;
+      textEl.textContent = msg;
       box.classList.remove('translate-y-24', 'opacity-0');
-      setTimeout(() => {
+      if (appState.toastTimer) clearTimeout(appState.toastTimer);
+      appState.toastTimer = setTimeout(() => {
         box.classList.add('translate-y-24', 'opacity-0');
       }, 3200);
     }
@@ -1119,6 +1335,12 @@
       modal.classList.remove('flex');
     }
 
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function getAllNotifications() {
       const list = [];
       getScopedProjects().forEach(p => {
@@ -1130,7 +1352,7 @@
     }
 
     function updateUnreadBadges() {
-      const unread = getAllNotifications().filter(n => n.unread).length;
+      const unread = getAllNotifications().filter(isNotificationRelevantUnread).length;
       const desktopBadge = document.getElementById('navUnreadBadge');
       const mobileBadge = document.getElementById('mobileUnreadBadge');
       if (unread > 0) {
@@ -1144,6 +1366,48 @@
       }
     }
 
+    function applyTheme(theme) {
+      if (typeof document === 'undefined' || !document.documentElement) return;
+      const isLight = theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isLight ? 'light' : 'dark');
+      } catch (e) {}
+    }
+
+    function initSavedTheme() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          applyTheme(savedTheme);
+        }
+      } catch (e) {}
+    }
+
+    function populateAccountForm() {
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      document.getElementById('accDisplayName').value = acc.displayName;
+      document.getElementById('accNewUsername').value = acc.username;
+      document.getElementById('accNewPassword').value = acc.password;
+      document.getElementById('accNewPassword').type = 'password';
+      document.getElementById('accErrorMsg').classList.add('hidden');
+      document.getElementById('accountRoleSub').textContent =
+        appState.currentUserRole === 'professor' ? 'ویرایش مشخصات فردی و اطلاعات ورود استاد' : 'ویرایش مشخصات فردی و اطلاعات ورود دانشجو';
+    }
+
+    function togglePasswordField(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
+      const isPassword = inp.type === 'password';
+      inp.type = isPassword ? 'text' : 'password';
+      btn.setAttribute('aria-label', isPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور');
+      btn.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
     // =========================================================
     // VIEW SWITCHING (LANDING -> LOGIN -> PORTAL)
     // =========================================================
@@ -1152,6 +1416,14 @@
         document.getElementById(id).classList.toggle('hidden', id !== viewId);
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewId === 'loginView') {
+        const err = document.getElementById('loginErrorMsg');
+        if (err) err.classList.add('hidden');
+        setTimeout(() => {
+          const userInp = document.getElementById('loginUsername');
+          if (userInp && typeof userInp.focus === 'function') userInp.focus();
+        }, 50);
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1165,20 +1437,32 @@
         'sectionAccount'
       ];
       allSections.forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== sectionId);
+        const el = document.getElementById(id);
+        const isTarget = id === sectionId;
+        el.classList.toggle('hidden', !isTarget);
+        if (isTarget) {
+          el.classList.remove('animate-fade-up');
+          el.classList.add('animate-fade-up');
+        }
       });
 
-      const activeCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition gold-pill flex items-center gap-1.5';
-      const inactiveCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5';
+      const activeCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition gold-pill flex items-center gap-1.5 whitespace-nowrap';
+      const inactiveCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition nav-btn-inactive flex items-center gap-1.5 whitespace-nowrap';
 
-      document.getElementById('navProjectsBtn').className =
-        (sectionId === 'sectionProjectsList' || sectionId === 'sectionProjectDetail' || sectionId === 'sectionStudentUpload') ? activeCls : inactiveCls;
-      document.getElementById('navHistoryBtn').className =
-        (sectionId === 'sectionHistory') ? activeCls : inactiveCls;
-      document.getElementById('navNotificationsBtn').className =
-        (sectionId === 'sectionNotifications') ? activeCls : inactiveCls;
-      document.getElementById('navAccountBtn').className =
-        (sectionId === 'sectionAccount') ? activeCls : inactiveCls;
+      const navMap = [
+        { id: 'navProjectsBtn', active: sectionId === 'sectionProjectsList' || sectionId === 'sectionProjectDetail' || sectionId === 'sectionStudentUpload' },
+        { id: 'navHistoryBtn', active: sectionId === 'sectionHistory' },
+        { id: 'navNotificationsBtn', active: sectionId === 'sectionNotifications' },
+        { id: 'navAccountBtn', active: sectionId === 'sectionAccount' }
+      ];
+
+      navMap.forEach(({ id, active }) => {
+        const btn = document.getElementById(id);
+        btn.className = active ? activeCls : inactiveCls;
+        if (typeof btn.setAttribute === 'function') {
+          btn.setAttribute('aria-current', active ? 'page' : 'false');
+        }
+      });
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const target = btn.getAttribute('data-mobile-nav');
@@ -1205,8 +1489,17 @@
       if (!acc) return;
       appState.currentAccountKey = accountKey;
       appState.currentUserRole = acc.role;
-      const isProf = acc.role === 'professor';
+      appState.statusFilter = 'all';
+      appState.searchQuery = '';
+      appState.sortBy = 'newest';
+      const searchEl = document.getElementById('projectSearchInput');
+      if (searchEl) searchEl.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      const sortEl = document.getElementById('projectSortSelect');
+      if (sortEl) sortEl.value = 'newest';
 
+      const isProf = acc.role === 'professor';
       updateHeaderIdentity();
       document.getElementById('navProjectsLabel').textContent = isProf ? 'پروژه‌ها' : 'پروژه‌های من';
 
@@ -1232,6 +1525,29 @@
     // =========================================================
     // RENDER: PROJECTS LIST & KPIs
     // =========================================================
+    function updateStatusFilterButtons(allProjects) {
+      const counts = {
+        all: allProjects.length,
+        pending: allProjects.filter(p => p.status === 'pending').length,
+        revision: allProjects.filter(p => p.status === 'revision').length,
+        approved: allProjects.filter(p => p.status === 'approved').length
+      };
+      const labels = {
+        all: 'همه',
+        pending: 'در انتظار بررسی',
+        revision: 'نیاز به اصلاح',
+        approved: 'تایید نهایی'
+      };
+      document.querySelectorAll('[data-status-filter]').forEach(b => {
+        const key = b.getAttribute('data-status-filter');
+        const active = key === appState.statusFilter;
+        b.className = active
+          ? 'status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium gold-pill whitespace-nowrap'
+          : 'status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium lux-card text-muted-lux hover:text-primary-lux whitespace-nowrap';
+        b.textContent = `${labels[key]} (${counts[key]})`;
+      });
+    }
+
     function renderProjectsList() {
       const isProf = appState.currentUserRole === 'professor';
       const allProjects = getScopedProjects();
@@ -1239,7 +1555,7 @@
       // Update KPIs
       const approvedCount = allProjects.filter(p => p.status === 'approved').length;
       const actionCount = allProjects.filter(p => p.status !== 'approved').length;
-      const graded = allProjects.filter(p => p.score > 0);
+      const graded = allProjects.filter(isGraded);
       const avg = graded.length
         ? (graded.reduce((sum, p) => sum + p.score, 0) / graded.length).toFixed(2)
         : '—';
@@ -1248,6 +1564,8 @@
       document.getElementById('kpiApprovedCount').textContent = approvedCount;
       document.getElementById('kpiActionCount').textContent = actionCount;
       document.getElementById('kpiAvgGrade').textContent = avg;
+
+      updateStatusFilterButtons(allProjects);
 
       // Filter Projects
       const q = appState.searchQuery.trim().toLowerCase();
@@ -1262,48 +1580,64 @@
         return matchStatus && matchQuery;
       });
 
+      // Sort Projects
+      const sorted = [...filtered];
+      if (appState.sortBy === 'score_desc') {
+        sorted.sort((a, b) => (b.score || 0) - (a.score || 0));
+      } else if (appState.sortBy === 'course_asc') {
+        sorted.sort((a, b) => a.className.localeCompare(b.className, 'fa'));
+      }
+
       const container = document.getElementById('projectsListContainer');
-      if (!filtered.length) {
+      if (!sorted.length) {
+        const hasFilters = appState.statusFilter !== 'all' || Boolean(q);
         container.innerHTML = `
-          <div class="lux-card rounded-2xl p-10 text-center space-y-2">
+          <div class="lux-card rounded-2xl p-10 text-center space-y-3">
             <i data-lucide="folder-search" class="w-8 h-8 gold-text mx-auto opacity-70"></i>
             <p class="text-sm font-medium text-primary-lux">پروژه‌ای با این فیلتر یافت نشد</p>
             <p class="text-xs text-muted-lux">فیلتر جستجو را تغییر دهید یا پروژه جدیدی ثبت نمایید.</p>
+            ${hasFilters ? '<button type="button" id="resetFiltersBtn" class="mt-2 px-4 py-2 rounded-xl gold-pill text-xs font-medium">پاک کردن فیلترها</button>' : ''}
           </div>
         `;
         if (window.lucide) lucide.createIcons();
         return;
       }
 
-      container.innerHTML = filtered.map(p => {
+      container.innerHTML = sorted.map(p => {
         const st = getStatusInfo(p.status);
         const personText = isProf ? p.studentName : p.professorName;
         const personLabel = isProf ? 'دانشجو' : 'استاد';
-        const scoreTag = p.score > 0 ? `<span class="font-mono text-xs font-bold gold-text ml-1.5">${p.score}</span>` : '';
+        const scoreTag = isGraded(p)
+          ? `<span class="font-mono tabular-nums text-xs font-bold gold-text ml-1.5">${escapeHtml(p.score)}</span>`
+          : '';
+        const hasUnread = (p.notifications || []).some(isNotificationRelevantUnread);
 
         return `
-          <div data-project-row="${p.id}" class="lux-card lux-card-interactive rounded-2xl px-5 py-4 cursor-pointer grid grid-cols-1 sm:grid-cols-12 items-center gap-3">
-            <div class="sm:col-span-4 space-y-0.5">
-              <h3 class="text-sm sm:text-base font-bold text-primary-lux">${p.projectName}</h3>
-              <span class="text-[11px] text-muted-lux sm:hidden block">${personLabel}: ${personText} • کلاس: ${p.className}</span>
+          <div data-project-row="${escapeHtml(p.id)}" role="button" tabindex="0" class="lux-card lux-card-interactive rounded-2xl px-5 py-4 cursor-pointer grid grid-cols-1 sm:grid-cols-12 items-center gap-3">
+            <div class="sm:col-span-4 space-y-0.5 min-w-0">
+              <div class="flex items-center gap-2">
+                ${hasUnread ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="اعلان خوانده‌نشده"></span>' : ''}
+                <h3 class="text-sm sm:text-base font-bold text-primary-lux truncate">${escapeHtml(p.projectName)}</h3>
+              </div>
+              <span class="text-[11px] text-muted-lux sm:hidden block">${personLabel}: ${escapeHtml(personText)} • کلاس: ${escapeHtml(p.className)}</span>
             </div>
 
-            <div class="hidden sm:block sm:col-span-3 text-xs sm:text-sm text-secondary-lux">
-              ${personText}
+            <div class="hidden sm:block sm:col-span-3 text-xs sm:text-sm text-secondary-lux truncate">
+              ${escapeHtml(personText)}
             </div>
 
-            <div class="hidden sm:block sm:col-span-2 text-xs text-muted-lux">
-              ${p.className}
+            <div class="hidden sm:block sm:col-span-2 text-xs text-muted-lux truncate">
+              ${escapeHtml(p.className)}
             </div>
 
             <div class="sm:col-span-1 flex sm:justify-center">
-              <span class="font-mono text-xs px-2.5 py-0.5 rounded-lg gold-pill">${p.version}</span>
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-lg gold-pill">${escapeHtml(p.version)}</span>
             </div>
 
             <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-              <div class="flex items-center">
+              <div class="flex items-center shrink-0">
                 ${scoreTag}
-                <span class="text-[11px] px-2.5 py-1 rounded-full font-medium ${st.cls}">${st.label}</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-full font-medium whitespace-nowrap ${st.cls}">${escapeHtml(st.label)}</span>
               </div>
               <i data-lucide="chevron-left" class="w-4 h-4 text-muted-lux shrink-0"></i>
             </div>
@@ -1322,13 +1656,15 @@
       const p = appState.data.projects.find(item => item.id === projectId);
       if (!p) return;
 
-      // Mark project notifications as read when opened
-      (p.notifications || []).forEach(n => { n.unread = false; });
-      persistData();
+      // Mark only relevant notifications as read for the current viewer
+      if (markProjectNotificationsReadForCurrentUser(p)) {
+        persistData();
+      }
       updateUnreadBadges();
 
       const isProf = appState.currentUserRole === 'professor';
       const st = getStatusInfo(p.status);
+      const graded = isGraded(p);
 
       document.getElementById('detailProjectCode').textContent = p.id;
       document.getElementById('detailVersionBadge').textContent = `ورژن فعلی: ${p.version}`;
@@ -1336,7 +1672,14 @@
       document.getElementById('detailStudentName').textContent = p.studentName;
       document.getElementById('detailProfName').textContent = p.professorName;
       document.getElementById('detailClassName').textContent = p.className;
-      document.getElementById('detailScoreDisplay').textContent = p.score > 0 ? `${p.score} / 20` : 'بررسی نشده';
+      document.getElementById('detailScoreDisplay').textContent = graded ? `${p.score} / 20` : 'بررسی نشده';
+
+      const scoreBar = document.getElementById('detailScoreBar');
+      if (scoreBar) {
+        const pct = graded ? Math.max(0, Math.min(100, (p.score / 20) * 100)) : 0;
+        scoreBar.style.width = `${pct}%`;
+      }
+
       document.getElementById('detailDescriptionText').textContent = p.description;
       document.getElementById('detailFileName').textContent = p.fileName;
       document.getElementById('detailUpdatedTime').textContent = `آخرین بروزرسانی: ${p.updatedAt}`;
@@ -1363,39 +1706,42 @@
       document.getElementById('profEvaluationForm').classList.toggle('hidden', !isProf);
 
       if (isProf) {
-        document.getElementById('profScoreInput').value = p.score > 0 ? p.score : 18;
+        document.getElementById('profScoreInput').value = graded ? p.score : 18;
         document.getElementById('profStatusSelect').value = p.status;
         document.getElementById('profCommentInput').value = p.evalComment;
       } else {
-        document.getElementById('stuViewScore').textContent = p.score > 0 ? `${p.score} از ۲۰` : 'در انتظار نمره‌دهی';
+        document.getElementById('stuViewScore').textContent = graded ? `${p.score} از ۲۰` : 'در انتظار نمره‌دهی';
         document.getElementById('stuViewComment').textContent = p.evalComment;
       }
 
       // Versions Timeline
       document.getElementById('toggleNewVersionBoxBtn').classList.toggle('hidden', isProf);
       document.getElementById('quickNewVersionForm').classList.add('hidden');
+      const quickVerTagInp = document.getElementById('quickVerTag');
+      if (quickVerTagInp) quickVerTagInp.placeholder = `مثلاً ${suggestNextVersion(p.version)}`;
+
       document.getElementById('detailVersionsTimeline').innerHTML = (p.versionsHistory || []).map((v, idx) => `
         <div class="p-3.5 rounded-xl lux-subcard ${idx === 0 ? 'border-gold-500/40' : ''} flex items-start justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono text-xs font-bold gold-text">${v.ver}</span>
+              <span class="font-mono text-xs font-bold gold-text">${escapeHtml(v.ver)}</span>
               ${idx === 0 ? '<span class="text-[10px] px-1.5 py-0.2 rounded gold-pill font-mono">LATEST</span>' : ''}
-              <span class="font-mono text-[11px] text-muted-lux truncate">${v.file}</span>
+              <span class="font-mono text-[11px] text-muted-lux truncate">${escapeHtml(v.file)}</span>
             </div>
-            <p class="text-xs text-secondary-lux leading-relaxed">${v.note}</p>
+            <p class="text-xs text-secondary-lux leading-relaxed">${escapeHtml(v.note)}</p>
           </div>
-          <span class="font-mono text-[11px] text-muted-lux shrink-0">${v.date}</span>
+          <span class="font-mono tabular-nums text-[11px] text-muted-lux shrink-0">${escapeHtml(v.date)}</span>
         </div>
       `).join('');
 
       // Project Notifications
       document.getElementById('detailNotificationsList').innerHTML = (p.notifications || []).map(n => `
         <div class="p-3.5 rounded-xl lux-subcard flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded gold-pill font-medium shrink-0">${n.sender}</span>
-            <span class="text-primary-lux">${n.text}</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded gold-pill font-medium shrink-0">${escapeHtml(n.sender)}</span>
+            <span class="text-primary-lux break-words">${escapeHtml(n.text)}</span>
           </div>
-          <span class="font-mono text-[11px] text-muted-lux shrink-0">${n.date}</span>
+          <span class="font-mono tabular-nums text-[11px] text-muted-lux shrink-0">${escapeHtml(n.date)}</span>
         </div>
       `).join('');
 
@@ -1416,15 +1762,15 @@
       }
 
       container.innerHTML = list.map(h => `
-        <div data-open-proj="${h.projectId}" class="lux-card lux-card-interactive rounded-2xl p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div data-open-proj="${escapeHtml(h.projectId)}" role="button" tabindex="0" class="lux-card lux-card-interactive rounded-2xl p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full gold-pill font-medium">${h.actor}: ${h.actorName}</span>
-              <span class="text-xs font-medium text-muted-lux">${h.projectName}</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full gold-pill font-medium">${escapeHtml(h.actor)}: ${escapeHtml(h.actorName)}</span>
+              <span class="text-xs font-medium text-muted-lux">${escapeHtml(h.projectName)}</span>
             </div>
-            <p class="text-xs sm:text-sm font-semibold text-primary-lux">${h.title}</p>
+            <p class="text-xs sm:text-sm font-semibold text-primary-lux">${escapeHtml(h.title)}</p>
           </div>
-          <span class="font-mono text-[11px] text-muted-lux shrink-0">${h.date}</span>
+          <span class="font-mono tabular-nums text-[11px] text-muted-lux shrink-0">${escapeHtml(h.date)}</span>
         </div>
       `).join('');
     }
@@ -1437,29 +1783,32 @@
         return;
       }
 
-      container.innerHTML = all.map(n => `
-        <div data-open-proj="${n.projectId}" class="lux-card lux-card-interactive rounded-2xl p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${n.unread ? 'border-gold-500/50' : 'opacity-85'}">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              ${n.unread ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
-              <span class="text-[11px] px-2 py-0.5 rounded gold-pill font-medium">${n.sender}</span>
-              <span class="text-xs font-bold text-primary-lux">${n.projectName}</span>
+      container.innerHTML = all.map(n => {
+        const unreadForMe = isNotificationRelevantUnread(n);
+        return `
+          <div data-open-proj="${escapeHtml(n.projectId)}" role="button" tabindex="0" class="lux-card lux-card-interactive rounded-2xl p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${unreadForMe ? 'border-gold-500/50' : 'opacity-85'}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                ${unreadForMe ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+                <span class="text-[11px] px-2 py-0.5 rounded gold-pill font-medium">${escapeHtml(n.sender)}</span>
+                <span class="text-xs font-bold text-primary-lux">${escapeHtml(n.projectName)}</span>
+              </div>
+              <p class="text-xs text-secondary-lux">${escapeHtml(n.text)}</p>
             </div>
-            <p class="text-xs text-secondary-lux">${n.text}</p>
+            <span class="font-mono tabular-nums text-[11px] text-muted-lux shrink-0">${escapeHtml(n.date)}</span>
           </div>
-          <span class="font-mono text-[11px] text-muted-lux shrink-0">${n.date}</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // =========================================================
-    // EVENT BINDINGS
+    // COURSE DROPDOWN & FILE PICKER HELPERS
     // =========================================================
     function populateCourseDropdown() {
       const sel = document.getElementById('stuClassNameInput');
       if (!sel) return;
       sel.innerHTML = '<option value="" disabled selected>یک درس را انتخاب کنید...</option>' +
-        COURSE_CATALOG.map(item => `<option value="${item.course}">${item.course}</option>`).join('');
+        COURSE_CATALOG.map(item => `<option value="${escapeHtml(item.course)}">${escapeHtml(item.course)}</option>`).join('');
       document.getElementById('autoProfessorCard').classList.add('hidden');
       document.getElementById('stuProfNameInput').value = '';
     }
@@ -1482,16 +1831,20 @@
       }
     }
 
+    // =========================================================
+    // EVENT BINDINGS
+    // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initSavedTheme();
       populateCourseDropdown();
       document.getElementById('stuClassNameInput').addEventListener('change', syncSelectedCourseProfessor);
       if (window.lucide) lucide.createIcons();
 
-      // Theme Toggle (All Buttons)
+      // Theme Toggle (Persisted)
       document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.documentElement.classList.toggle('light');
-          document.documentElement.classList.toggle('dark');
+          const nextTheme = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+          applyTheme(nextTheme);
         });
       });
 
@@ -1500,10 +1853,19 @@
       document.getElementById('landingHeroLoginBtn').addEventListener('click', () => showRootView('loginView'));
       document.getElementById('backToLandingBtn').addEventListener('click', () => showRootView('landingView'));
 
-      // Toggle Password Visibility
+      // Toggle Password Visibility (Login & Account Settings)
       document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
-        const inp = document.getElementById('loginPassword');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
+        togglePasswordField('loginPassword', 'toggleLoginPassBtn');
+      });
+      document.getElementById('toggleAccPassBtn').addEventListener('click', () => {
+        togglePasswordField('accNewPassword', 'toggleAccPassBtn');
+      });
+
+      // Clear login error while typing
+      ['loginUsername', 'loginPassword'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.getElementById('loginErrorMsg').classList.add('hidden');
+        });
       });
 
       // Login Submit (Supports 3 Professors + 1 Student)
@@ -1531,6 +1893,7 @@
       document.getElementById('logoutBtn').addEventListener('click', () => {
         appState.currentAccountKey = null;
         appState.currentUserRole = null;
+        appState.selectedProjectId = null;
         document.getElementById('loginPassword').value = '';
         showRootView('landingView');
       });
@@ -1549,12 +1912,7 @@
         showSection('sectionNotifications');
       });
       document.getElementById('navAccountBtn').addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        document.getElementById('accDisplayName').value = acc.displayName;
-        document.getElementById('accNewUsername').value = acc.username;
-        document.getElementById('accNewPassword').value = acc.password;
-        document.getElementById('accountRoleSub').textContent =
-          appState.currentUserRole === 'professor' ? 'ویرایش مشخصات فردی و اطلاعات ورود استاد' : 'ویرایش مشخصات فردی و اطلاعات ورود دانشجو';
+        populateAccountForm();
         showSection('sectionAccount');
       });
 
@@ -1565,55 +1923,88 @@
           if (target === 'sectionProjectsList') renderProjectsList();
           if (target === 'sectionHistory') renderGlobalHistory();
           if (target === 'sectionNotifications') renderGlobalNotifications();
-          if (target === 'sectionAccount') {
-            const acc = getCurrentAccount();
-            document.getElementById('accDisplayName').value = acc.displayName;
-            document.getElementById('accNewUsername').value = acc.username;
-            document.getElementById('accNewPassword').value = acc.password;
-          }
+          if (target === 'sectionAccount') populateAccountForm();
           showSection(target);
         });
       });
 
-      // Search & Status Filter
-      document.getElementById('projectSearchInput').addEventListener('input', (e) => {
+      // Search, Clear Search & Sort
+      const searchInp = document.getElementById('projectSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInp.addEventListener('input', (e) => {
         appState.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !appState.searchQuery.trim());
         renderProjectsList();
       });
 
+      clearSearchBtn.addEventListener('click', () => {
+        appState.searchQuery = '';
+        searchInp.value = '';
+        clearSearchBtn.classList.add('hidden');
+        searchInp.focus();
+        renderProjectsList();
+      });
+
+      document.getElementById('projectSortSelect').addEventListener('change', (e) => {
+        appState.sortBy = e.target.value;
+        renderProjectsList();
+      });
+
+      // Status Filters
       document.querySelectorAll('[data-status-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           appState.statusFilter = btn.getAttribute('data-status-filter');
-          document.querySelectorAll('[data-status-filter]').forEach(b => {
-            const active = b.getAttribute('data-status-filter') === appState.statusFilter;
-            b.className = active
-              ? 'status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium gold-pill whitespace-nowrap'
-              : 'status-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium lux-card text-muted-lux hover:text-primary-lux whitespace-nowrap';
-          });
           renderProjectsList();
         });
       });
 
-      // Open Project Detail from List
-      document.getElementById('projectsListContainer').addEventListener('click', (e) => {
-        const row = e.target.closest('[data-project-row]');
+      // Open Project Detail or Reset Filters from List (Click & Keyboard)
+      const listContainer = document.getElementById('projectsListContainer');
+      const handleProjectListActivation = (target) => {
+        if (target.closest('#resetFiltersBtn')) {
+          appState.statusFilter = 'all';
+          appState.searchQuery = '';
+          searchInp.value = '';
+          clearSearchBtn.classList.add('hidden');
+          renderProjectsList();
+          return;
+        }
+        const row = target.closest('[data-project-row]');
         if (row) openProjectDetail(row.getAttribute('data-project-row'));
+      };
+      listContainer.addEventListener('click', (e) => handleProjectListActivation(e.target));
+      listContainer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const row = e.target.closest('[data-project-row]');
+          if (row) {
+            e.preventDefault();
+            openProjectDetail(row.getAttribute('data-project-row'));
+          }
+        }
       });
 
-      // Open Project from History or Notifications
+      // Open Project from History or Notifications (Click & Keyboard)
       ['globalHistoryList', 'globalNotificationsList'].forEach(listId => {
-        document.getElementById(listId).addEventListener('click', (e) => {
+        const el = document.getElementById(listId);
+        el.addEventListener('click', (e) => {
           const item = e.target.closest('[data-open-proj]');
           if (item) openProjectDetail(item.getAttribute('data-open-proj'));
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const item = e.target.closest('[data-open-proj]');
+            if (item) {
+              e.preventDefault();
+              openProjectDetail(item.getAttribute('data-open-proj'));
+            }
+          }
         });
       });
 
       document.getElementById('historyActorFilter').addEventListener('change', renderGlobalHistory);
 
       document.getElementById('markAllReadBtn').addEventListener('click', () => {
-        getScopedProjects().forEach(p => {
-          (p.notifications || []).forEach(n => { n.unread = false; });
-        });
+        getScopedProjects().forEach(markProjectNotificationsReadForCurrentUser);
         persistData();
         updateUnreadBadges();
         renderGlobalNotifications();
@@ -1625,26 +2016,68 @@
         showSection('sectionProjectsList');
       });
 
-      // Student New Project Upload Triggers
+      // Student New Project Upload Triggers & Drag-and-Drop File Picker
+      const dropArea = document.getElementById('uploadDropArea');
+      const fileInp = document.getElementById('stuFileInput');
+      const clearFileBtn = document.getElementById('clearSelectedFileBtn');
+      const defaultDropText = 'فایل را اینجا بکشید و رها کنید یا برای انتخاب کلیک کنید';
+      let droppedFile = null;
+
+      function resetSelectedFile() {
+        droppedFile = null;
+        fileInp.value = '';
+        document.getElementById('uploadFileStatusText').textContent = defaultDropText;
+        clearFileBtn.classList.add('hidden');
+      }
+
+      function handleSelectedFile(file) {
+        if (!file) return;
+        if (file.size > MAX_UPLOAD_BYTES) {
+          showToast('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.');
+          resetSelectedFile();
+          return;
+        }
+        droppedFile = file;
+        document.getElementById('uploadFileStatusText').textContent = `فایل انتخاب‌شده: ${file.name} (${formatFileSize(file.size)})`;
+        clearFileBtn.classList.remove('hidden');
+      }
+
       document.getElementById('studentQuickNewProjectBtn').addEventListener('click', () => {
         document.getElementById('stuFullNameInput').value = appState.data.accounts.student.displayName;
-        document.getElementById('uploadFileStatusText').textContent = 'برای انتخاب فایل پروژه کلیک کنید';
+        resetSelectedFile();
         populateCourseDropdown();
         showSection('sectionStudentUpload');
       });
       document.getElementById('cancelUploadBtn').addEventListener('click', () => showSection('sectionProjectsList'));
       document.getElementById('closeUploadBackBtn').addEventListener('click', () => showSection('sectionProjectsList'));
+      clearFileBtn.addEventListener('click', resetSelectedFile);
 
-      // Interactive File Picker
-      const dropArea = document.getElementById('uploadDropArea');
-      const fileInp = document.getElementById('stuFileInput');
       dropArea.addEventListener('click', () => fileInp.click());
-      fileInp.addEventListener('change', () => {
-        if (fileInp.files && fileInp.files[0]) {
-          const f = fileInp.files[0];
-          const sizeMB = (f.size / (1024 * 1024)).toFixed(2);
-          document.getElementById('uploadFileStatusText').textContent = `فایل انتخاب‌شده: ${f.name} (${sizeMB} MB)`;
+      dropArea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInp.click();
         }
+      });
+      fileInp.addEventListener('change', () => {
+        if (fileInp.files && fileInp.files[0]) handleSelectedFile(fileInp.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropArea.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropArea.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropArea.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropArea.classList.remove('dropzone-active');
+        });
+      });
+      dropArea.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) handleSelectedFile(files[0]);
       });
 
       // Submit New Student Project
@@ -1656,14 +2089,18 @@
         const version = document.getElementById('stuVersionInput').value.trim() || 'v1.0';
         const className = document.getElementById('stuClassNameInput').value.trim();
         const description = document.getElementById('stuDescriptionInput').value.trim();
-        const uploadedFileName = (fileInp.files && fileInp.files[0])
-          ? fileInp.files[0].name
+        const activeFile = droppedFile || (fileInp.files && fileInp.files[0]);
+        const uploadedFileName = activeFile
+          ? activeFile.name
           : `${projectName.slice(0, 14).replace(/\s+/g, '_')}_${version}.zip`;
 
         const courseObj = COURSE_CATALOG.find(c => c.course === className);
         const professorKey = courseObj ? courseObj.professorKey : 'prof1';
         const resolvedProfName = (appState.data.accounts[professorKey] && appState.data.accounts[professorKey].displayName) || professorName;
-        const newId = `PRJ-${101 + appState.data.projects.length}`;
+        const newId = generateNextProjectId();
+        const nowDateTime = getPersianDateTime();
+        const nowDate = getPersianDate();
+
         appState.data.projects.unshift({
           id: newId,
           professorKey,
@@ -1673,16 +2110,16 @@
           projectName,
           version,
           fileName: uploadedFileName,
-          updatedAt: 'هم‌اکنون',
+          updatedAt: nowDateTime,
           description,
           status: 'pending',
           score: 0,
           evalComment: 'هنوز توسط استاد بررسی نشده است.',
           versionsHistory: [
-            { ver: version, date: 'امروز', file: uploadedFileName, note: description }
+            { ver: version, date: nowDate, file: uploadedFileName, note: description }
           ],
           notifications: [
-            { id: `N-${Date.now()}`, text: `پروژه «${projectName}» با نسخه ${version} توسط ${studentName} آپلود شد.`, date: 'هم‌اکنون', sender: 'سیستم', unread: true }
+            { id: `N-${Date.now()}`, text: `پروژه «${projectName}» با نسخه ${version} توسط ${studentName} آپلود شد.`, date: nowDateTime, sender: 'دانشجو', unread: true }
           ]
         });
 
@@ -1694,13 +2131,13 @@
           actor: 'دانشجو',
           actorName: studentName,
           title: `آپلود پروژه جدید (${version})`,
-          date: 'هم‌اکنون'
+          date: nowDateTime
         });
 
         persistData();
         document.getElementById('stuProjectNameInput').value = '';
         document.getElementById('stuDescriptionInput').value = '';
-        fileInp.value = '';
+        resetSelectedFile();
         populateCourseDropdown();
         renderProjectsList();
         updateUnreadBadges();
@@ -1721,9 +2158,11 @@
         const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
         if (!p) return;
 
-        const scoreVal = parseFloat(document.getElementById('profScoreInput').value) || 0;
+        const rawScore = parseFloat(document.getElementById('profScoreInput').value);
+        const scoreVal = Number.isFinite(rawScore) ? Math.max(0, Math.min(20, rawScore)) : 0;
         const statusVal = document.getElementById('profStatusSelect').value;
         const commentVal = document.getElementById('profCommentInput').value.trim();
+        const nowDateTime = getPersianDateTime();
 
         p.score = scoreVal;
         p.status = statusVal;
@@ -1733,7 +2172,7 @@
         p.notifications.unshift({
           id: `N-${Date.now()}`,
           text: `ارزیابی ${getCurrentAccount().displayName} ثبت شد: نمره ${scoreVal} از ۲۰ (${st.label}) — ${commentVal}`,
-          date: 'هم‌اکنون',
+          date: nowDateTime,
           sender: 'استاد',
           unread: true
         });
@@ -1746,7 +2185,7 @@
           actor: 'استاد',
           actorName: getCurrentAccount().displayName,
           title: `ثبت ارزیابی نسخه ${p.version} — نمره ${scoreVal} (${st.label})`,
-          date: 'هم‌اکنون'
+          date: nowDateTime
         });
 
         persistData();
@@ -1765,7 +2204,7 @@
         p.notifications.unshift({
           id: `N-${Date.now()}`,
           text: inp.value.trim(),
-          date: 'هم‌اکنون',
+          date: getPersianDateTime(),
           sender: senderLabel,
           unread: true
         });
@@ -1777,7 +2216,16 @@
 
       // Student Quick New Version inside Detail View
       document.getElementById('toggleNewVersionBoxBtn').addEventListener('click', () => {
-        document.getElementById('quickNewVersionForm').classList.toggle('hidden');
+        const form = document.getElementById('quickNewVersionForm');
+        const willOpen = form.classList.contains('hidden');
+        form.classList.toggle('hidden');
+        if (willOpen) {
+          const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
+          const tagInp = document.getElementById('quickVerTag');
+          if (p && tagInp && !tagInp.value) {
+            tagInp.value = suggestNextVersion(p.version);
+          }
+        }
       });
       document.getElementById('cancelQuickVerBtn').addEventListener('click', () => {
         document.getElementById('quickNewVersionForm').classList.add('hidden');
@@ -1792,16 +2240,18 @@
         const fileEl = document.getElementById('quickVerFileInput');
         const verFile = (fileEl.files && fileEl.files[0]) ? fileEl.files[0].name : `Project_${verTag}.zip`;
         const verNote = document.getElementById('quickVerNote').value.trim();
+        const nowDateTime = getPersianDateTime();
+        const nowDate = getPersianDate();
 
         p.version = verTag;
         p.fileName = verFile;
-        p.updatedAt = 'هم‌اکنون';
+        p.updatedAt = nowDateTime;
         p.status = 'pending';
-        p.versionsHistory.unshift({ ver: verTag, date: 'امروز', file: verFile, note: verNote });
+        p.versionsHistory.unshift({ ver: verTag, date: nowDate, file: verFile, note: verNote });
         p.notifications.unshift({
           id: `N-${Date.now()}`,
           text: `نسخه جدید ${verTag} توسط ${appState.data.accounts.student.displayName} بارگذاری شد: ${verNote}`,
-          date: 'هم‌اکنون',
+          date: nowDateTime,
           sender: 'دانشجو',
           unread: true
         });
@@ -1813,7 +2263,7 @@
           actor: 'دانشجو',
           actorName: appState.data.accounts.student.displayName,
           title: `ثبت ورژن جدید ${verTag}`,
-          date: 'هم‌اکنون'
+          date: nowDateTime
         });
 
         document.getElementById('quickVerTag').value = '';
@@ -1828,7 +2278,7 @@
       document.getElementById('downloadProjectFileBtn').addEventListener('click', () => {
         const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
         if (!p) return;
-        const content = `AURELIA ACADEME — بسته پروژه دانشگاهی\n=====================================\nکد پروژه: ${p.id}\nعنوان پروژه: ${p.projectName}\nدانشجو: ${p.studentName}\nاستاد: ${p.professorName}\nکلاس: ${p.className}\nنسخه فعلی: ${p.version}\nنام فایل: ${p.fileName}\nنمره ارزیابی: ${p.score > 0 ? p.score + ' / 20' : 'بررسی نشده'}\n\nتوضیحات:\n${p.description}\n\nبازخورد استاد:\n${p.evalComment}\n`;
+        const content = `AURELIA ACADEME — بسته پروژه دانشگاهی\n=====================================\nکد پروژه: ${p.id}\nعنوان پروژه: ${p.projectName}\nدانشجو: ${p.studentName}\nاستاد: ${p.professorName}\nکلاس: ${p.className}\nنسخه فعلی: ${p.version}\nنام فایل: ${p.fileName}\nنمره ارزیابی: ${isGraded(p) ? p.score + ' / 20' : 'بررسی نشده'}\n\nتوضیحات:\n${p.description}\n\nبازخورد استاد:\n${p.evalComment}\n`;
         const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1848,6 +2298,8 @@
           `آیا مطمئن هستید که می‌خواهید پروژه «${p.projectName}» را حذف کنید؟`,
           () => {
             appState.data.projects = appState.data.projects.filter(item => item.id !== p.id);
+            appState.data.history = appState.data.history.filter(item => item.projectId !== p.id);
+            appState.selectedProjectId = null;
             persistData();
             renderProjectsList();
             updateUnreadBadges();
@@ -1866,22 +2318,22 @@
           <div class="p-4 rounded-2xl lux-subcard space-y-3">
             <div class="flex items-center justify-between border-b hairline-divider pb-2.5">
               <span class="font-serif uppercase tracking-widest gold-text font-bold">Aurelia Academe</span>
-              <span class="font-mono text-xs text-muted-lux">${p.id} • ${p.version}</span>
+              <span class="font-mono text-xs text-muted-lux">${escapeHtml(p.id)} • ${escapeHtml(p.version)}</span>
             </div>
-            <h4 class="text-base font-bold text-primary-lux">${p.projectName}</h4>
+            <h4 class="text-base font-bold text-primary-lux">${escapeHtml(p.projectName)}</h4>
             <div class="grid grid-cols-2 gap-2 text-xs text-secondary-lux">
-              <div>دانشجو: <strong>${p.studentName}</strong></div>
-              <div>استاد داور: <strong>${p.professorName}</strong></div>
-              <div>درس / کلاس: <strong>${p.className}</strong></div>
-              <div>وضعیت: <strong>${st.label}</strong></div>
+              <div>دانشجو: <strong>${escapeHtml(p.studentName)}</strong></div>
+              <div>استاد داور: <strong>${escapeHtml(p.professorName)}</strong></div>
+              <div>درس / کلاس: <strong>${escapeHtml(p.className)}</strong></div>
+              <div>وضعیت: <strong>${escapeHtml(st.label)}</strong></div>
             </div>
             <div class="p-3 rounded-xl lux-card flex items-center justify-between">
               <span class="text-xs text-muted-lux">نمره نهایی ارزیابی:</span>
-              <span class="font-mono text-xl font-bold gold-text">${p.score > 0 ? p.score + ' / 20' : 'در انتظار ثبت'}</span>
+              <span dir="ltr" class="font-mono tabular-nums text-xl font-bold gold-text inline-block">${isGraded(p) ? escapeHtml(p.score) + ' / 20' : 'در انتظار ثبت'}</span>
             </div>
             <div class="text-xs text-secondary-lux leading-relaxed">
               <strong class="block text-primary-lux mb-1">بازخورد استاد:</strong>
-              ${p.evalComment}
+              ${escapeHtml(p.evalComment)}
             </div>
           </div>
         `;
@@ -1890,10 +2342,9 @@
         modal.classList.add('flex');
       });
 
-      document.getElementById('closeReportModalBtn').addEventListener('click', () => {
-        const modal = document.getElementById('reportModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      document.getElementById('closeReportModalBtn').addEventListener('click', closeReportModal);
+      document.getElementById('reportModal').addEventListener('click', (e) => {
+        if (e.target.id === 'reportModal') closeReportModal();
       });
 
       document.getElementById('printReportBtn').addEventListener('click', () => {
@@ -1904,7 +2355,7 @@
         const p = appState.data.projects.find(item => item.id === appState.selectedProjectId);
         if (!p) return;
         const st = getStatusInfo(p.status);
-        const htmlDoc = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>کارنامه ارزیابی ${p.projectName}</title><style>body{font-family:tahoma,sans-serif;max-width:680px;margin:40px auto;padding:24px;line-height:1.9;color:#14171f;border:1px solid #d4b475;border-radius:16px}h1{color:#8a651b;font-size:20px}table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:8px;border-bottom:1px solid #eee}</style></head><body><h1>کارنامه ارزیابی پروژه دانشگاهی — AURELIA</h1><table><tr><td>عنوان پروژه</td><td><strong>${p.projectName}</strong></td></tr><tr><td>نام دانشجو</td><td>${p.studentName}</td></tr><tr><td>نام استاد</td><td>${p.professorName}</td></tr><tr><td>کلاس</td><td>${p.className}</td></tr><tr><td>ورژن داوری‌شده</td><td>${p.version}</td></tr><tr><td>وضعیت</td><td>${st.label}</td></tr><tr><td>نمره کل</td><td><strong>${p.score > 0 ? p.score + ' از ۲۰' : 'ثبت نشده'}</strong></td></tr></table><p><strong>توضیحات استاد:</strong><br>${p.evalComment}</p></body></html>`;
+        const htmlDoc = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>کارنامه ارزیابی ${escapeHtml(p.projectName)}</title><style>body{font-family:tahoma,sans-serif;max-width:680px;margin:40px auto;padding:24px;line-height:1.9;color:#14171f;border:1px solid #d4b475;border-radius:16px}h1{color:#8a651b;font-size:20px}table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:8px;border-bottom:1px solid #eee}</style></head><body><h1>کارنامه ارزیابی پروژه دانشگاهی — AURELIA</h1><table><tr><td>عنوان پروژه</td><td><strong>${escapeHtml(p.projectName)}</strong></td></tr><tr><td>نام دانشجو</td><td>${escapeHtml(p.studentName)}</td></tr><tr><td>نام استاد</td><td>${escapeHtml(p.professorName)}</td></tr><tr><td>کلاس</td><td>${escapeHtml(p.className)}</td></tr><tr><td>ورژن داوری‌شده</td><td>${escapeHtml(p.version)}</td></tr><tr><td>وضعیت</td><td>${escapeHtml(st.label)}</td></tr><tr><td>نمره کل</td><td><strong>${isGraded(p) ? escapeHtml(p.score) + ' از ۲۰' : 'ثبت نشده'}</strong></td></tr></table><p><strong>توضیحات استاد:</strong><br>${escapeHtml(p.evalComment)}</p></body></html>`;
         const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1915,8 +2366,11 @@
         showToast('فایل کارنامه ارزیابی دانلود شد.');
       });
 
-      // Confirm Modal Buttons
+      // Confirm Modal Buttons, Backdrop & Escape Key
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
       document.getElementById('confirmProceedBtn').addEventListener('click', () => {
         if (typeof appState.pendingConfirmAction === 'function') {
           appState.pendingConfirmAction();
@@ -1924,7 +2378,14 @@
         closeConfirmModal();
       });
 
-      // Account Settings Form
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirmModal();
+          if (!document.getElementById('reportModal').classList.contains('hidden')) closeReportModal();
+        }
+      });
+
+      // Account Settings Form (with unique username validation)
       document.getElementById('accountSettingsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const key = appState.currentAccountKey;
@@ -1933,7 +2394,18 @@
         const newName = document.getElementById('accDisplayName').value.trim();
         const newU = document.getElementById('accNewUsername').value.trim();
         const newP = document.getElementById('accNewPassword').value.trim();
+        const errEl = document.getElementById('accErrorMsg');
         if (!newName || !newU || !newP) return;
+
+        const duplicateKey = Object.keys(appState.data.accounts).find(
+          k => k !== key && appState.data.accounts[k].username === newU
+        );
+        if (duplicateKey) {
+          errEl.textContent = 'این نام کاربری قبلاً توسط حساب دیگری استفاده شده است.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
 
         const acc = appState.data.accounts[key];
         acc.displayName = newName;

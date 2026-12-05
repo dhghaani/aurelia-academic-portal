@@ -156,3 +156,37 @@ test('UT-08: Resetting default data restores clean initial state', () => {
   assert.equal(rt.appState.data.projects.length, 3);
   assert.equal(rt.appState.data.accounts.student.username, 'stu');
 });
+
+test('UT-09: escapeHtml sanitizes XSS payloads safely', () => {
+  const rt = createAppRuntime();
+  const payload = `<img src=x onerror="alert('xss')">&`;
+  const escaped = rt.escapeHtml(payload);
+  assert.equal(escaped, '&lt;img src=x onerror=&quot;alert(&#39;xss&#39;)&quot;&gt;&amp;');
+});
+
+test('UT-10: generateNextProjectId avoids duplicate IDs after project deletion', () => {
+  const rt = createAppRuntime();
+  // Remove PRJ-102 so length becomes 2 while PRJ-103 still exists
+  rt.appState.data.projects = rt.appState.data.projects.filter(p => p.id !== 'PRJ-102');
+  assert.equal(rt.generateNextProjectId(), 'PRJ-104');
+});
+
+test('UT-11: suggestNextVersion increments minor version cleanly', () => {
+  const rt = createAppRuntime();
+  assert.equal(rt.suggestNextVersion('v1.4'), 'v1.5');
+  assert.equal(rt.suggestNextVersion('v2.9'), 'v2.10');
+});
+
+test('UT-12: Unread notifications are scoped by sender role so own messages stay unread for recipient', () => {
+  const rt = createAppRuntime();
+  const profNotif = { sender: 'استاد', unread: true };
+  const stuNotif = { sender: 'دانشجو', unread: true };
+
+  rt.appState.currentUserRole = 'professor';
+  assert.equal(rt.isNotificationRelevantUnread(profNotif), false);
+  assert.equal(rt.isNotificationRelevantUnread(stuNotif), true);
+
+  rt.appState.currentUserRole = 'student';
+  assert.equal(rt.isNotificationRelevantUnread(profNotif), true);
+  assert.equal(rt.isNotificationRelevantUnread(stuNotif), false);
+});
